@@ -117,7 +117,7 @@ function getPortalUploadMimeType(file) {
 function sanitizePortalUploadFileName(fileName) {
   const cleanedName = String(fileName || "upload")
     .trim()
-    .replace(/[\/\\]+/g, "-")
+    .replace(/[/\\]+/g, "-")
     .replace(/[^a-zA-Z0-9._() -]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
@@ -696,14 +696,6 @@ async function submitPortalChecklistUpload(portalToken, item, file) {
 function getPortalTokenFromUrl() {
     const params = new URLSearchParams(window.location.search);
     return params.get("portal") || "";
-}
-
-function getTodayLabel() {
-    return new Intl.DateTimeFormat("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-    }).format(new Date());
 }
 
 function getStatusInfo(status) {
@@ -1960,18 +1952,4 @@ function DocumentCard({ document, portalToken }) {
             </div>
         </article>
     );
-}
-
-function MetaItem({ label, value }) {
-    return (<span className="meta-item">
-      <small>{label}</small>
-      <strong>{value || "—"}</strong>
-    </span>);
-}
-
-function SideFact({ label, value }) {
-    return (<div className="side-fact">
-      <small>{label}</small>
-      <strong>{value || "—"}</strong>
-    </div>);
 }
