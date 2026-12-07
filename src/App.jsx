@@ -747,7 +747,8 @@ function getChecklistProgress(checklistItems) {
         completed,
         needsReview,
         open,
-        percent: total > 0 ? Math.round(((completed + needsReview) / total) * 100) : 0,
+        // Same weights as staff Portal Admin: a submission waiting for review counts half.
+        percent: total > 0 ? Math.round(((completed + needsReview * 0.5) / total) * 100) : 0,
     };
 }
 
@@ -967,6 +968,27 @@ export default function App() {
         </section>
       </main>);
     }
+    if (portalRecord.cancelled) {
+        return (<main className="portal-shell">
+        <section className="portal-main">
+          <section className="portal-header-card">
+            <p className="dashboard-eyebrow">Guest Portal</p>
+            <h1>This booking has been cancelled</h1>
+            <p className="portal-subtitle">
+              The booking for {portalRecord.groupName}
+              {portalRecord.retreatDates ? ` (${portalRecord.retreatDates})` : ""} was cancelled, so this
+              portal is closed and its checklist and documents are no longer available here.
+            </p>
+            <p className="portal-subtitle">
+              If you think this is a mistake, or you have questions, please contact Toah Nipi at {portalRecord.staffEmail}.
+            </p>
+            <a className="secondary-dashboard-button portal-contact-button" href={`mailto:${portalRecord.staffEmail}`}>
+              Contact Staff
+            </a>
+          </section>
+        </section>
+      </main>);
+    }
     return (<main className="portal-shell">
       <section className="portal-main">
         <PortalHeader portalRecord={portalRecord} progress={progress} activeTab={activeTab} setActiveTab={setActiveTab} documentCount={documents.length + signedDocuments.length}/>
@@ -1013,7 +1035,7 @@ function PortalHeader({ portalRecord, progress, activeTab, setActiveTab, documen
       <div className="portal-summary-grid">
         <SummaryCard label="Retreat Dates" value={portalRecord.retreatDates} icon="calendar" tone="purple"/>
         <SummaryCard label="Group Size" value={portalRecord.guestCount} icon="users" tone="green"/>
-        <SummaryCard label="Portal Status" value={portalRecord.status} icon="shield" tone="blue"/>
+        <SummaryCard label="Open Tasks" value={String(progress.open)} icon="shield" tone="blue"/>
         <SummaryCard label="Progress" value={`${progress.percent}%`} icon="progress" tone="gold"/>
       </div>
       <div className="portal-progress-area">

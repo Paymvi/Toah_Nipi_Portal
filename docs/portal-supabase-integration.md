@@ -215,7 +215,8 @@ The portal currently loads from these Supabase-backed sources:
 | Group name            | `bookings.organization_name`                  |
 | Retreat dates         | `bookings.start_date` and `bookings.end_date` |
 | Guest count           | `bookings.attendee_count`                     |
-| Portal status         | `bookings.status`                             |
+| Open tasks            | count of open checklist items (the booking status is staff-only and not sent to guests) |
+| Cancelled page        | `cancelled: true` when the booking is cancelled (then only group name, dates and office email are returned) |
 | Last updated          | `bookings.updated_at`                         |
 | Checklist rows        | `portal_checklist_items`                      |
 | Document list         | `portal_documents`                            |
