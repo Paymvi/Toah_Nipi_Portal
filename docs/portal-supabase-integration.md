@@ -455,8 +455,8 @@ Then the app displays:
 * Header
 * Summary cards
 * Progress bar
-* Checklist tab
-* Documents tab
+* Checklist section
+* Documents section
 
 ---
 

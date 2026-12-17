@@ -34,6 +34,12 @@ html {
   background: var(--page-bg);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -499,7 +505,7 @@ a {
   border-bottom: 1px solid var(--n-line, #e2e5ef);
 }
 
-.portal-tabs button {
+.portal-tabs a {
   position: relative;
   min-height: 39px;
   padding: 0 10px;
@@ -519,22 +525,22 @@ a {
     background-color 140ms ease;
 }
 
-.portal-tabs button svg {
+.portal-tabs a svg {
   width: 15px;
   height: 15px;
 }
 
-.portal-tabs button:hover {
+.portal-tabs a:hover {
   color: var(--n-violet-text, #4937ad);
   background: var(--n-violet-bg, #faf9ff);
 }
 
-.portal-tabs button.active {
+.portal-tabs a.active {
   color: var(--n-violet-text, #38288f);
   background: var(--n-violet-bg-2, #f5f2ff);
 }
 
-.portal-tabs button.active::after {
+.portal-tabs a.active::after {
   content: "";
   position: absolute;
   left: 8px;
@@ -562,7 +568,7 @@ a {
   font-weight: 700;
 }
 
-.portal-tabs button.active .portal-tab-count {
+.portal-tabs a.active .portal-tab-count {
   background: linear-gradient(135deg, #604bdd, #4937ad);
   color: #ffffff;
   box-shadow: 0 3px 7px rgba(73, 55, 173, 0.14);
@@ -618,6 +624,12 @@ a {
 
 .portal-panel {
   min-width: 0;
+  margin-top: 14px;
+}
+
+#checklist,
+#documents {
+  scroll-margin-top: 14px;
 }
 
 .portal-panel-header,
@@ -1702,7 +1714,7 @@ a {
     overflow-x: auto;
   }
 
-  .portal-tabs button {
+  .portal-tabs a {
     min-height: 37px;
     padding: 0 8px;
     white-space: nowrap;

@@ -283,7 +283,7 @@ export function SigningPanel({ item, portalToken, groupName, onSigned, onClose }
               Download your signed copy
             </a>
           </div>
-          <small>You can download it again later from the Documents tab.</small>
+          <small>You can download it again later from the Documents section.</small>
         </div>
       )}
 

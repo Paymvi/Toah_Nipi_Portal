@@ -781,7 +781,6 @@ function getChecklistProgress(checklistItems) {
 
 export default function App() {
     const portalToken = getPortalTokenFromUrl();
-    const [activeTab, setActiveTab] = useState("checklist");
     const [portalRecord, setPortalRecord] = useState(null);
     const [isLoadingPortal, setIsLoadingPortal] = useState(true);
     const [portalError, setPortalError] = useState("");
@@ -1022,16 +1021,17 @@ export default function App() {
     }
     return (<main className="portal-shell">
       <section className="portal-main">
-        <PortalHeader portalRecord={portalRecord} progress={progress} activeTab={activeTab} setActiveTab={setActiveTab} documentCount={documents.length + signedDocuments.length}/>
+        <PortalHeader portalRecord={portalRecord} progress={progress} documentCount={documents.length + signedDocuments.length}/>
         <PortalNotice portalToken={portalToken}/>
-        {activeTab === "checklist" ? (<ChecklistTab portalToken={portalToken} portalRecord={portalRecord} bookingReference={bookingReference} checklistItems={checklistItems} onUpload={handleUpload} onMarkReady={handleMarkReady} onUnmarkReady={handleUnmarkReady} onSubmitTextResponse={handleSubmitTextResponse} onRefresh={handleRefresh} savingItemId={savingItemId}/>) : (<DocumentsTab documents={documents} signedDocuments={signedDocuments} portalToken={portalToken}/>)}
+        <ChecklistSection portalToken={portalToken} portalRecord={portalRecord} bookingReference={bookingReference} checklistItems={checklistItems} onUpload={handleUpload} onMarkReady={handleMarkReady} onUnmarkReady={handleUnmarkReady} onSubmitTextResponse={handleSubmitTextResponse} onRefresh={handleRefresh} savingItemId={savingItemId}/>
+        <DocumentsSection documents={documents} signedDocuments={signedDocuments} portalToken={portalToken}/>
 
         <FeedbackCard />
       </section>
     </main>);
 }
 
-function PortalHeader({ portalRecord, progress, activeTab, setActiveTab, documentCount, }) {
+function PortalHeader({ portalRecord, progress, documentCount, }) {
     const FORCE_GNOME_TEST_COMPLETE = false;
     const displayProgressPercent = FORCE_GNOME_TEST_COMPLETE
         ? 100
@@ -1094,16 +1094,16 @@ function PortalHeader({ portalRecord, progress, activeTab, setActiveTab, documen
         </div>
       </div>
       <nav className="portal-tabs" aria-label="Portal sections">
-        <button className={activeTab === "checklist" ? "active" : ""} type="button" onClick={() => setActiveTab("checklist")}>
+        <a className="active" href="#checklist">
           <PortalIcon type="checklist"/>
           <span className="portal-tab-label">Checklist</span>
           <span className="portal-tab-count">{progress.total}</span>
-        </button>
-        <button className={activeTab === "documents" ? "active" : ""} type="button" onClick={() => setActiveTab("documents")}>
+        </a>
+        <a href="#documents">
           <PortalIcon type="document"/>
           <span className="portal-tab-label">Documents</span>
           <span className="portal-tab-count">{documentCount}</span>
-        </button>
+        </a>
       </nav>
     </header>);
 }
@@ -1281,8 +1281,8 @@ function PortalNotice({ portalToken }) {
     </section>);
 }
 
-function ChecklistTab({ portalToken, portalRecord, bookingReference, checklistItems, onUpload, onMarkReady, onUnmarkReady, onSubmitTextResponse, onRefresh, savingItemId, }) {
-    return (<section className="dashboard-card notion-checklist-panel">
+function ChecklistSection({ portalToken, portalRecord, bookingReference, checklistItems, onUpload, onMarkReady, onUnmarkReady, onSubmitTextResponse, onRefresh, savingItemId, }) {
+    return (<section id="checklist" className="dashboard-card notion-checklist-panel">
       <div className="notion-checklist-header">
         <div>
           <p className="dashboard-eyebrow">Checklist</p>
@@ -1724,8 +1724,8 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
     </article>);
 }
 
-function DocumentsTab({ documents, signedDocuments = [], portalToken }) {
-    return (<section className="dashboard-card portal-panel">
+function DocumentsSection({ documents, signedDocuments = [], portalToken }) {
+    return (<section id="documents" className="dashboard-card portal-panel">
       <div className="portal-panel-header">
         <div>
           <p className="dashboard-eyebrow">Documents</p>
@@ -1834,7 +1834,8 @@ function DocumentCard({ document, portalToken }) {
                     .from(PORTAL_UPLOAD_BUCKET)
                     .createSignedUrl(
                         storagePath,
-                        10 * 60
+                        // An hour: links are made at page load, before the guest works down the checklist.
+                        60 * 60
                     );
 
                 if (error) {
