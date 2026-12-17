@@ -68,10 +68,28 @@ function getDocumentTypeLabel(fileName) {
   return extension;
 }
 
-const TEXT_RESPONSE_ITEM_IDS = new Set([
-  "food-allergy-information",
-  "guest-count",
-  "linen-set-list",
+// Tasks the guest answers in writing. The booking software and the database keep the same list of IDs.
+const TEXT_RESPONSE_ITEMS = new Map([
+  ["food-allergy-information", {
+    label: "Food allergy information",
+    empty: "No food-allergy information is currently saved on the booking.",
+    placeholder: "Please enter each guest's name and specific food allergy. If there are none, enter 'None'.",
+  }],
+  ["guest-count", {
+    label: "Final guest counts",
+    empty: "No guest-count information is currently saved on the booking.",
+    placeholder: "Please enter the final guest counts (full-time, part-time, Day Use).",
+  }],
+  ["linen-set-list", {
+    label: "Linen set list",
+    empty: "No linen information is currently saved on the booking.",
+    placeholder: "Please list the linen sets your group needs. If none are needed, enter 'None'.",
+  }],
+  ["housing-list", {
+    label: "Housing list",
+    empty: "No housing information is currently saved on the booking.",
+    placeholder: "Please list the buildings or rooms your group needs and how many guests will stay in each.",
+  }],
 ]);
 
 const FEEDBACK_FORM_URL = "https://forms.gle/rmvSw7x5Lpc8ZAog7";
@@ -176,7 +194,7 @@ function validatePortalUpload(file) {
 }
 
 function isTextResponseItem(item) {
-  return TEXT_RESPONSE_ITEM_IDS.has(
+  return TEXT_RESPONSE_ITEMS.has(
     String(item?.id || "").trim()
   );
 }
@@ -189,6 +207,7 @@ async function fetchPortalBookingReference(portalToken) {
       guestCount: "",
       foodAllergies: "",
       linenSets: "",
+      housing: "",
     };
   }
 
@@ -220,6 +239,7 @@ async function fetchPortalBookingReference(portalToken) {
       ""
     ).trim(),
     linenSets: String(reference.linenSets || "").trim(),
+    housing: String(reference.housing || "").trim(),
   };
 }
 
@@ -481,6 +501,11 @@ function getPortalDatabaseReference(portalRecord, bookingReference, itemId) {
     return secureReference.linenSets === "No"
       ? "No linens"
       : secureReference.linenSets || "";
+  }
+
+  if (itemId === "housing-list") {
+    // Saved as "Bethel: 20; Camping: 4": one building per line is easier to check.
+    return String(secureReference.housing || "").replace(/;\s*/g, "\n");
   }
 
   return "";
@@ -765,6 +790,7 @@ export default function App() {
         guestCount: "",
         foodAllergies: "",
         linenSets: "",
+        housing: "",
     });
     const checklistItems = portalRecord?.checklistItems || [];
     const documents = portalRecord?.documents || [];
@@ -792,6 +818,7 @@ export default function App() {
                             guestCount: "",
                             foodAllergies: "",
                             linenSets: "",
+                            housing: "",
                         };
                     }),
                 ]);
@@ -1308,6 +1335,7 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
     const isGuestCount = item.guestAction === "mark_ready";
     const isUploadItem = item.guestAction === "upload_file";
     const isTextResponseTask = isTextResponseItem(item);
+    const textResponse = TEXT_RESPONSE_ITEMS.get(item.id);
     const canUnsubmit = isGuestCount && isInReview;
     const isUploadLocked = isCompleted || isInReview;
     const isUploadBusy = isUploadItem && isSaving;
@@ -1600,11 +1628,7 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
           <div className="notion-response-panel-heading">
             <div>
               <span className="notion-response-kicker">
-                {item.id === "guest-count"
-                  ? "Final guest counts"
-                  : item.id === "linen-set-list"
-                    ? "Linen set list"
-                    : "Food allergy information"}
+                {textResponse.label}
               </span>
               <strong>
                 {hasResponseText
@@ -1646,11 +1670,7 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
             <div className="notion-current-reference-value">
               {hasDatabaseReference
                 ? databaseReference
-                : item.id === "guest-count"
-                  ? "No guest-count information is currently saved on the booking."
-                  : item.id === "linen-set-list"
-                    ? "No linen information is currently saved on the booking."
-                    : "No food-allergy information is currently saved on the booking."}
+                : textResponse.empty}
             </div>
           </div>
 
@@ -1664,7 +1684,7 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
                 placeholder={
                   hasDatabaseReference
                     ? "If the information above is not accurate, update it here."
-                    : "Please enter the final guest counts (full-time, part-time, Day Use)."
+                    : textResponse.placeholder
                 }
                 onChange={(event) => setResponseText(event.target.value)}
               />
@@ -1679,9 +1699,7 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
                 placeholder={
                   hasDatabaseReference
                     ? "If the information above is not accurate, update it here."
-                    : item.id === "linen-set-list"
-                      ? "Please list the linen sets your group needs. If none are needed, enter 'None'."
-                      : "Please enter each guest's name and specific food allergy. If there are none, enter 'None'."
+                    : textResponse.placeholder
                 }
                 onChange={(event) => setResponseText(event.target.value)}
               />
