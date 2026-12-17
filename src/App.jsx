@@ -71,6 +71,7 @@ function getDocumentTypeLabel(fileName) {
 const TEXT_RESPONSE_ITEM_IDS = new Set([
   "food-allergy-information",
   "guest-count",
+  "linen-set-list",
 ]);
 
 const FEEDBACK_FORM_URL = "https://forms.gle/rmvSw7x5Lpc8ZAog7";
@@ -187,6 +188,7 @@ async function fetchPortalBookingReference(portalToken) {
     return {
       guestCount: "",
       foodAllergies: "",
+      linenSets: "",
     };
   }
 
@@ -217,6 +219,7 @@ async function fetchPortalBookingReference(portalToken) {
       reference.food_allergies ||
       ""
     ).trim(),
+    linenSets: String(reference.linenSets || "").trim(),
   };
 }
 
@@ -471,6 +474,13 @@ function getPortalDatabaseReference(portalRecord, bookingReference, itemId) {
     return [formattedAllergies, allergyNotes]
       .filter(Boolean)
       .join("; ");
+  }
+
+  if (itemId === "linen-set-list") {
+    // The booking form saves "No" when a group needs no linens.
+    return secureReference.linenSets === "No"
+      ? "No linens"
+      : secureReference.linenSets || "";
   }
 
   return "";
@@ -754,6 +764,7 @@ export default function App() {
     const [bookingReference, setBookingReference] = useState({
         guestCount: "",
         foodAllergies: "",
+        linenSets: "",
     });
     const checklistItems = portalRecord?.checklistItems || [];
     const documents = portalRecord?.documents || [];
@@ -780,6 +791,7 @@ export default function App() {
                         return {
                             guestCount: "",
                             foodAllergies: "",
+                            linenSets: "",
                         };
                     }),
                 ]);
@@ -1456,6 +1468,11 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
         <div className="notion-task-copy">
           <h3>{item.title}</h3>
           <p>{item.description}</p>
+          {item.staffNote && (
+            <p className="notion-staff-note">
+              <strong>Note from staff:</strong> {item.staffNote}
+            </p>
+          )}
           <div className="notion-mobile-meta">
             <span>{getShortStatusLabel()}</span>
             <span>Due {item.dueDate}</span>
@@ -1583,7 +1600,11 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
           <div className="notion-response-panel-heading">
             <div>
               <span className="notion-response-kicker">
-                {item.id === "guest-count" ? "Final guest counts" : "Food allergy information"}
+                {item.id === "guest-count"
+                  ? "Final guest counts"
+                  : item.id === "linen-set-list"
+                    ? "Linen set list"
+                    : "Food allergy information"}
               </span>
               <strong>
                 {hasResponseText
@@ -1627,7 +1648,9 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
                 ? databaseReference
                 : item.id === "guest-count"
                   ? "No guest-count information is currently saved on the booking."
-                  : "No food-allergy information is currently saved on the booking."}
+                  : item.id === "linen-set-list"
+                    ? "No linen information is currently saved on the booking."
+                    : "No food-allergy information is currently saved on the booking."}
             </div>
           </div>
 
@@ -1656,7 +1679,9 @@ function ChecklistItemCard({ item, portalToken, portalRecord, bookingReference, 
                 placeholder={
                   hasDatabaseReference
                     ? "If the information above is not accurate, update it here."
-                    : "Please enter each guest's name and specific food allergy. If there are none, enter 'None'."
+                    : item.id === "linen-set-list"
+                      ? "Please list the linen sets your group needs. If none are needed, enter 'None'."
+                      : "Please enter each guest's name and specific food allergy. If there are none, enter 'None'."
                 }
                 onChange={(event) => setResponseText(event.target.value)}
               />

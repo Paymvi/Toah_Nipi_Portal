@@ -849,6 +849,12 @@ a {
   line-height: 1.38;
 }
 
+.notion-task-copy .notion-staff-note {
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .notion-status-cell,
 .notion-date-cell,
 .notion-file-cell,
@@ -1532,6 +1538,16 @@ a {
   .notion-date-cell,
   .notion-file-cell {
     display: none;
+  }
+
+  /* View Info is the only way to see or correct an answer, so it stays. */
+  .notion-file-cell:has(.notion-info-toggle) {
+    display: block;
+    padding-left: 27px;
+  }
+
+  .notion-info-toggle {
+    width: 100%;
   }
 
   .notion-action-cell {
